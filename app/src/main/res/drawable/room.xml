@@ -1,0 +1,10 @@
+<!-- What is behind the corgi: a dark room with the TV on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="200" android:viewportHeight="200">
+    <path android:pathData="M0,0h200v200H0z" android:fillColor="#101a30" />
+    <group android:scaleX="0.66667" android:scaleY="0.66667" android:translateX="33.333" android:translateY="33.333">
+        <path android:pathData="M91,20h221v96h-221a9,9 0 0 1 -9,-9v-78a9,9 0 0 1 9,-9z">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="78" android:startY="20" android:endX="200" android:endY="120" android:startColor="#dcebff" android:endColor="#7fb0fb" /></aapt:attr>
+        </path>
+    </group>
+</vector>

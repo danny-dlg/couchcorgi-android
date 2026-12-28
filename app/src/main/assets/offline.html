@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CouchCorgi</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font:400 17px/1.5 system-ui,sans-serif;color:#fff;background:#070a12}
+body.on{background:transparent;overflow:hidden}body.on.sound{background:#070a12}
+main{max-width:760px;margin:0 auto;padding:36px 20px 60px}body.on main,body:not(.on) #player{display:none}
+h1{font-weight:300;font-size:2rem;margin:0 0 6px}.sub,small{color:#a9b6c8}small{display:block;font-size:.875rem}
+ul{list-style:none;margin:26px 0;padding:0;display:grid;gap:10px}li{display:flex;gap:10px;align-items:center;background:#ffffff0b;border-radius:28px;padding:8px}
+button{font:500 1rem system-ui,sans-serif;color:#fff;background:#ffffff1a;border:0;border-radius:24px;min-height:48px;min-width:48px;padding:0 20px}
+button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}.main{background:#cfe0ff;color:#0b1424}
+.open{flex:1;min-width:0;text-align:left;background:none;padding:10px 16px;overflow-wrap:anywhere}
+.bar{height:4px;border-radius:2px;background:#ffffff33;margin-top:8px}.bar i{display:block;height:100%;border-radius:2px;background:#ffc9a3}
+#player{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 30%,#0000 60%,#000c);transition:opacity .3s}
+#player.asleep{opacity:0}#player>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input{flex:1 1 100%;height:44px;accent-color:#7fb2ff}select{font:inherit;min-height:48px;border-radius:24px;padding:0 14px;background:#1d2638;color:#fff;border:0;max-width:44vw}
+</style>
+<main><h1>On this device</h1><p class="sub">CouchCorgi cannot be reached right now. What you saved here plays without a connection.</p><ul id="list"></ul>
+<button class="main" id="again">Try to connect again</button></main>
+<div id="player"><div><button id="back">Back</button><span id="name"></span></div>
+<div><input id="seek" type="range" min="0" step="1" aria-label="Position"><button class="main" id="play">Pause</button><button id="less" aria-label="Back 10 seconds">-10 s</button><button id="more" aria-label="Forward 30 seconds">+30 s</button><span id="time"></span><select id="sound" aria-label="Sound" hidden></select><select id="subs" aria-label="Subtitles" hidden></select></div></div>
+<script>
+const app = window.StreamBridgeApp, $ = (id) => document.getElementById(id), waiting = {};
+let list = [], asked = 0, now = null, length = 0, at = 0, playing = false, hold = 0, sleep = 0, told = 0;
+window.onStreamBridgeFolders = (a) => { if (waiting[a.id]) waiting[a.id](a); delete waiting[a.id]; };
+const ask = (op, more) => new Promise((ok) => { const id = ++asked; waiting[id] = ok; app.nas(JSON.stringify({ id, op, who: "0", all: true, ...more })); });
+const code = (s) => { s = Math.max(0, Math.floor(s)); const two = (n) => String(n).padStart(2, "0"); return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; };
+const album = (t) => t.name.split(": ")[0];
+const song = (t) => t.source.startsWith("track/") || /\.(mp3|m4a|m4b|flac|ogg|oga|opus|wav|wma|aac|aiff?|alac|ape|wv|mka)$/i.test(t.file);
+function show(a) {
+  // Songs follow each other in the order of their album, everything else has the newest first.
+  const done = (a.saved || []).filter((t) => t.status === "done");
+  list = done.filter(song).sort((a, b) => album(a).localeCompare(album(b)) || a.id - b.id);
+  $("list").replaceChildren(...[...done.filter((t) => !song(t)).reverse(), ...list].map((t) => {
+    const li = document.createElement("li"), open = document.createElement("button"), small = document.createElement("small");
+    open.className = "open"; open.textContent = t.name; small.textContent = t.bytes < 1e8 ? `${Math.max(1, Math.round(t.bytes / 1e6))} MB` : (t.bytes / 1e9).toFixed(1) + " GB"; open.append(small);
+    if (t.at && t.of) { const bar = document.createElement("div"), i = document.createElement("i"); bar.className = "bar"; i.style.width = `${100 * t.at / t.of}%`; bar.append(i); open.append(bar); }
+    open.onclick = () => start(t); li.append(open);
+    return li;
+  }));
+}
+function wake() { $("player").classList.remove("asleep"); clearTimeout(sleep); sleep = setTimeout(() => playing && !song(now) && $("player").classList.add("asleep"), 4000); }
+function start(t) {
+  const sound = song(t), talk = sound && t.of > 900, i = list.indexOf(t), again = !!now;
+  now = t; length = t.of || 0; at = sound && !talk ? 0 : t.at || 0; $("name").textContent = t.name; $("sound").hidden = $("subs").hidden = true;
+  document.body.classList.add("on"); document.body.classList.toggle("sound", sound); if (!sound) app.watching(true); if (!again) history.pushState("on", "");
+  app.load(JSON.stringify({ url: `nas://saved/${encodeURIComponent(t.file)}`, live: false, at, audio: 0, subs: -1, ...(sound ? { sound: { title: t.name.split(": ").slice(1).join(": ") || t.name, by: album(t), next: i < list.length - 1, back: i > 0, talk } } : {}) })); wake(); $("play").focus();
+}
+function keep() { if (now && at > 10 && length) return ask("place", { path: now.file, at: at > length * 0.95 ? 0 : at, of: length }); return ask("saved"); }
+async function stop() { if (!now) return; const a = keep(); now = null; app.watching(false); document.body.classList.remove("on", "sound"); show(await a); }
+function jump(to) { at = Math.min(Math.max(0, to), Math.max(0, length - 2)); hold = Date.now() + 500; app.seek(at); draw(); wake(); }
+function draw() { $("seek").max = length || 1; $("seek").value = at; $("time").textContent = `${code(at)} / ${code(length)}`; }
+function fill(el, tracks, none, pick) {
+  if (tracks.length + (none ? 1 : 0) < 2) return;
+  el.replaceChildren(...(none ? [new Option(none, -1)] : []), ...tracks.map((t, i) => new Option(t.title || (t.language && t.language !== "und" ? new Intl.DisplayNames(undefined, { type: "language" }).of(t.language) : `Track ${i + 1}`), i))); el.hidden = false; el.onchange = () => pick(Number(el.value));
+}
+window.onStreamBridge = (r) => {
+  if (!now) return;
+  if (r.length) length = r.length;
+  if (r.at !== undefined && Date.now() > hold) { at = r.at; draw(); if (Date.now() - told > 15000) { told = Date.now(); keep(); } }
+  if (r.playing !== undefined) { playing = r.playing; $("play").textContent = playing ? "Pause" : "Play"; wake(); }
+  if (r.tracks) { fill($("sound"), r.tracks, "", (i) => app.audio(i)); fill($("subs"), r.subtitles || [], "No subtitles", (i) => app.subtitles(i)); }
+  const step = (n) => { const t = list[list.indexOf(now) + n]; if (t) { keep(); start(t); } return !!t; };
+  if (r.key === "next") step(1);
+  if (r.key === "previous" && (at > 5 || !step(-1))) jump(0);
+  if (r.ended) { at = length; if (!song(now) || !step(1)) history.back(); }
+  if (r.error) { $("name").textContent = "This device cannot play that file."; $("player").classList.remove("asleep"); clearTimeout(sleep); }
+};
+addEventListener("popstate", stop);
+$("back").onclick = () => history.back(); $("play").onclick = () => (playing ? app.pause() : app.play());
+$("less").onclick = () => jump(at - 10); $("more").onclick = () => jump(at + 30); $("seek").onchange = (e) => jump(Number(e.target.value));
+for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, wake); $("again").onclick = () => app.online();
+document.addEventListener("visibilitychange", () => document.hidden && keep());
+ask("saved").then(show);
+</script></html>

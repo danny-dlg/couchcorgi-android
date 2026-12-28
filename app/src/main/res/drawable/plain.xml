@@ -1,0 +1,15 @@
+<!-- One colour, for launchers that tint icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="200" android:viewportHeight="200">
+    <group android:scaleX="0.66667" android:scaleY="0.66667" android:translateX="33.333" android:translateY="33.333">
+        <group>
+            <clip-path android:pathData="M-60,-60h320v198h-320z" />
+            <group android:scaleX="0.88" android:scaleY="0.88" android:translateX="-16" android:translateY="12">
+                <path android:pathData="M94 82C93 57 98 40 109 29c5-5 10-2 11 5 3 18 0 38-8 58z" android:fillColor="#FFFFFF" />
+                <path android:pathData="M34 200C37 164 40 139 45 118c4-18 14-34 30-41 18-8 36-3 46 8 6 6 8 12 14 16 9 4 20 5 28 9 7 3 7 13 3 18-8 10-24 14-40 17-6 14-6 28-4 55zM103 107c1-7 7-10 13-7 3 2 4 5 3 9-5 4-12 4-16-2z" android:fillColor="#FFFFFF" android:fillType="evenOdd" />
+                <path android:pathData="M53 100C43 73 45 45 57 26c5-8 12-8 18-1 15 16 25 36 28 60zM69 87C61 69 61 51 67 37c12 12 20 27 24 43z" android:fillColor="#FFFFFF" android:fillType="evenOdd" />
+            </group>
+        </group>
+        <path android:pathData="M16,184v-20c0,-12 8,-18 18,-18h112c14,0 22,8 22,22v16z" android:fillColor="#FFFFFF" />
+    </group>
+</vector>

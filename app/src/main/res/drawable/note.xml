@@ -1,0 +1,9 @@
+<!-- The corgi in one colour, as Android wants it beside a notification. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="180" android:viewportHeight="180">
+    <group android:translateX="-12" android:translateY="-10">
+        <clip-path android:pathData="M0,0h200v182H0z" />
+        <path android:pathData="M94 82C93 57 98 40 109 29c5-5 10-2 11 5 3 18 0 38-8 58z" android:fillColor="#FFFFFF" />
+        <path android:pathData="M34 200C37 164 40 139 45 118c4-18 14-34 30-41 18-8 36-3 46 8 6 6 8 12 14 16 9 4 20 5 28 9 7 3 7 13 3 18-8 10-24 14-40 17-6 14-6 28-4 55zM101,105a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" android:fillColor="#FFFFFF" android:fillType="evenOdd" />
+        <path android:pathData="M53 100C43 73 45 45 57 26c5-8 12-8 18-1 15 16 25 36 28 60zM69 87C61 69 61 51 67 37c12 12 20 27 24 43z" android:fillColor="#FFFFFF" android:fillType="evenOdd" />
+    </group>
+</vector>
