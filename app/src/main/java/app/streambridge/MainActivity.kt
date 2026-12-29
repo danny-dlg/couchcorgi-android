@@ -200,6 +200,8 @@ class MainActivity : ComponentActivity() {
         // The player and sign-in are only for CouchCorgi's own pages; every other address opens in the browser.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (ours(request.url)) return false
+            // A book's page: a window inside ours, made by our own page.
+            if (!request.isForMainFrame && request.url.scheme == "blob" && ours(Uri.parse(request.url.schemeSpecificPart))) return false
             if (request.url.scheme == "https" || request.url.scheme == "http") outside(request.url)
             return true
         }
@@ -286,6 +288,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         @JavascriptInterface fun saves() = true
+        @JavascriptInterface fun books() = true
         @JavascriptInterface fun online() = main { web.loadUrl(server) }
         @JavascriptInterface fun tv() = packageManager.hasSystemFeature(FEATURE_LEANBACK)
         @JavascriptInterface fun quit() = main { finishAndRemoveTask() }
