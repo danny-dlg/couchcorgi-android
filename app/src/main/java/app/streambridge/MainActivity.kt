@@ -35,6 +35,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var player: Player
     private lateinit var updater: Updater
     private val folders by lazy { Folders(applicationContext) { server } }
+    private val reader by lazy { Reader(applicationContext) { server } }
     private var watching = false
     private var quietField = false
     private var openingKeyboard = false
@@ -197,6 +199,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Pages : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = if (ours(request.url)) reader.answer(request.url, request.method) else null
         // The player and sign-in are only for CouchCorgi's own pages; every other address opens in the browser.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (ours(request.url)) return false
@@ -289,6 +292,8 @@ class MainActivity : ComponentActivity() {
         }
         @JavascriptInterface fun saves() = true
         @JavascriptInterface fun books() = true
+        @JavascriptInterface fun keepsBooks() = true
+        @JavascriptInterface fun read() = main { web.loadUrl(server.trimEnd('/') + Reader.HERE + "app/device.html") }
         @JavascriptInterface fun online() = main { web.loadUrl(server) }
         @JavascriptInterface fun tv() = packageManager.hasSystemFeature(FEATURE_LEANBACK)
         @JavascriptInterface fun quit() = main { finishAndRemoveTask() }

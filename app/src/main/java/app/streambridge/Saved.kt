@@ -30,8 +30,9 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
-/** Recordings and the viewer's own files, copied onto this device to watch without a connection. The page's end is web/src/saved.tsx;
- *  assets/offline.html shows them while CouchCorgi cannot be reached. */
+/** Recordings, books and the viewer's own files, copied onto this device to have without a connection. The page's end is web/src/saved.tsx;
+ *  assets/offline.html shows them while CouchCorgi cannot be reached. Beside a book lie its cover (.jpg), what it is called (.json) and,
+ *  for each profile, where it is and what it marked (.<profile>.json). What those say is the page's business, see web/src/reader/device. */
 class Saved private constructor(private val context: Context) {
     private class Copy(val json: JSONObject) {
         val id = json.getInt("id")
@@ -49,6 +50,8 @@ class Saved private constructor(private val context: Context) {
         @Volatile var of = json.optDouble("of", 0.0)
         @Volatile var kids = json.optBoolean("kids")  // a grown-up said kids may watch it here
         @Volatile var gone = false
+        @Volatile var through = 0  // the port here from which a tunnel leads to it, while it is being copied
+        val book get() = source.startsWith("book/")
         fun write(): JSONObject = json.put("from", from).put("cell", cell).put("status", status).put("error", error).put("bytes", bytes).put("total", total).put("at", at).put("of", of).put("kids", kids)
         fun tell() = JSONObject().put("id", id).put("source", source).put("name", name).put("file", file).put("status", status).put("error", error).put("bytes", bytes).put("total", total).put("at", at).put("of", of).put("kids", kids)
     }
@@ -67,6 +70,13 @@ class Saved private constructor(private val context: Context) {
     fun any(server: String) = synchronized(copies) { copies.any { it.status == "done" && it.owner.startsWith("$server#") } }
     /** Only the plain name counts, so nothing outside the folder can be opened. */
     fun file(name: String) = File(folder, File(name).name)
+    /** A finished copy that may be opened now, for the page. */
+    fun copy(name: String, server: String) = synchronized(copies) { copies.find { it.file == name && it.status == "done" && it.owner.startsWith("$server#") && (it.kids || !prefs.getBoolean("kid", false)) } }?.let { file(it.file) }
+    fun cover(name: String, server: String) = copy(name, server)?.let { file(it.name + ".jpg") }?.takeIf { it.exists() }
+    /** Everything that belongs to a copy, except the copy. */
+    private fun beside(t: Copy) = folder.listFiles { f -> f.name.startsWith(t.file + ".") } ?: emptyArray()
+    private fun write(name: String, text: String) { val new = file("$name.new"); new.writeText(text); if (!new.renameTo(file(name))) throw IOException("Not written") }
+    private fun read(name: String) = file(name).takeIf { it.exists() }?.let { runCatching { JSONObject(it.readText()) }.getOrNull() }
 
     /** Goes on with what is not finished. Android allows it only while the app is on the screen. */
     fun begin() {
@@ -77,6 +87,8 @@ class Saved private constructor(private val context: Context) {
         // Without a connection nobody can pick a profile, so the one picked last counts.
         if (q.has("kid")) prefs.edit().putBoolean("kid", q.getBoolean("kid")).apply()
         val kid = if (q.has("kid")) q.getBoolean("kid") else prefs.getBoolean("kid", false)
+        if (q.has("profile")) prefs.edit().putInt("profile", q.getInt("profile")).apply()
+        val profile = if (q.has("profile")) q.getInt("profile") else prefs.getInt("profile", 0)
         fun mine() = synchronized(copies) { copies.find { (it.owner == owner || q.optBoolean("all") && it.owner.startsWith("$server#")) && it.id == q.getInt("copy") } }
         when (q.getString("op")) {
             "save" -> {
@@ -91,6 +103,7 @@ class Saved private constructor(private val context: Context) {
                             .put("file", "$plain [$id].${q.getString("kind").filter { it.isLetterOrDigit() }.take(5).ifEmpty { "mkv" }}").put("from", from).put("cell", q.optBoolean("cell")).put("status", "waiting"))
                     } else if (old.status != "done") { old.from = from; old.cell = q.optBoolean("cell"); old.error = ""; if (old.status == "failed") old.status = "waiting" }
                 }
+                q.optJSONObject("about")?.let { about -> synchronized(copies) { copies.find { it.owner == owner && it.source == q.getString("source") } }?.let { write(it.file + ".json", about.toString()) } }
                 keep()
                 begin()
             }
@@ -98,8 +111,15 @@ class Saved private constructor(private val context: Context) {
                 t.gone = true
                 synchronized(copies) { copies -= t }
                 file(t.file).delete()
-                file(t.file + ".part").delete()
+                for (f in beside(t)) f.delete()
                 keep()
+            }
+            // Where a profile is in a book. Several may read the same copy.
+            "note" -> mine()?.let { if (!kid || it.kids) write("${it.file}.$profile.json", q.getJSONObject("text").toString()) }
+            "books" -> {
+                val books = synchronized(copies) { copies.filter { it.book && it.status == "done" && (it.owner == owner || q.optBoolean("all") && it.owner.startsWith("$server#")) && (!kid || it.kids) } }
+                answer.put("books", JSONArray(books.map { it.tell().put("about", read(it.file + ".json")).put("note", read("${it.file}.$profile.json")).put("cover", file(it.file + ".jpg").exists()) }))
+                return
             }
             "kids" -> mine()?.let { it.kids = q.getBoolean("on"); keep() }
             "place" -> synchronized(copies) { copies.find { it.file == q.getString("path") } }?.let { it.at = q.getDouble("at"); it.of = q.getDouble("of"); keep() }
@@ -130,10 +150,11 @@ class Saved private constructor(private val context: Context) {
                 keep()
                 try {
                     fetch(t, show)
+                    if (t.book && !t.gone) cover(t)
                     if (!t.gone) t.status = "done"
                 } catch (e: Refused) { t.status = "failed"; t.error = e.message!!
                 } catch (e: Exception) { t.status = "failed"; t.error = "The connection was lost. Try again when you are back on it." }
-                if (t.gone) file(t.file + ".part").delete()
+                if (t.gone) for (f in beside(t) + file(t.file)) f.delete()
                 keep()
             }
             synchronized(copies) { busy = false }
@@ -156,6 +177,7 @@ class Saved private constructor(private val context: Context) {
                 return
             } catch (e: IOException) {
                 if (folder.usableSpace < SPARE / 4) throw Refused("This device is full.")
+                if (part.length() == had) t.through = if (t.through == 0) tunnel(t) else 0  // away from home there may be only this way
                 tries = if (part.length() > had) 1 else tries + 1
                 if (tries > 6) throw e
                 Thread.sleep(2000L * tries)
@@ -164,9 +186,23 @@ class Saved private constructor(private val context: Context) {
         }
     }
 
+    private fun get(address: String) = http.newCall(Request.Builder().url(address).build()).execute()
+
+    /** The other way home. The link says where it leads, if the CouchCorgi Server is there. */
+    private fun tunnel(t: Copy): Int = if (t.from.startsWith("nas://")) 0 else try {
+        val way = get("${t.from}?ask=tunnel").use { if (it.isSuccessful) JSONObject(it.body!!.string()) else null }
+        val port = java.util.concurrent.CompletableFuture<Int>()
+        if (way == null) 0 else { Tunnel.of(context).join(way) { port.complete(it.optInt("port")) }; port.get(15, TimeUnit.SECONDS) }
+    } catch (_: Exception) { 0 }
+
+    /** It is nice to have, so nothing is said if it does not come. */
+    private fun cover(t: Copy) {
+        try { get("${t.from}?ask=cover").use { if (it.isSuccessful) file(t.file + ".jpg").writeBytes(it.body!!.bytes()) } } catch (_: IOException) { }
+    }
+
     private fun web(t: Copy, part: File, show: (String, Int) -> Unit) {
         val had = part.length()
-        http.newCall(Request.Builder().url(t.from).header("Range", "bytes=$had-").header("Accept-Encoding", "identity").build()).execute().use { r ->
+        http.newCall(Request.Builder().url(if (t.through > 0) "${t.from}?through=${t.through}" else t.from).header("Range", "bytes=$had-").header("Accept-Encoding", "identity").build()).execute().use { r ->
             if (r.code == 416 && had > 0 && had == t.total) return
             if (r.code in 400..499) throw Refused(try { JSONObject(r.body!!.string()).getString("detail") } catch (_: JSONException) { "The file is not there any more." })
             if (!r.isSuccessful) throw IOException("Answer ${r.code}")

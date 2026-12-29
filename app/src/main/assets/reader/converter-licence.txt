@@ -1,0 +1,9 @@
+The player on the web changes sound and old kinds of picture inside your browser, with a program made from:
+
+FFmpeg 9.1, unchanged, https://ffmpeg.org, under the GNU Lesser General Public License 2.1 or later
+  https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+OpenH264 2.7.0, unchanged, https://github.com/cisco/openh264
+  Copyright (c) 2013, Cisco Systems. All rights reserved. BSD 2-Clause License
+  https://github.com/cisco/openh264/blob/master/LICENSE
+
+Ask the owner of this server for the small program around them and the script that builds it, tools/convert.

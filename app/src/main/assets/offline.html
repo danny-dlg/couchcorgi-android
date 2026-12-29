@@ -15,7 +15,8 @@ button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}.main{backgrou
 #player.asleep{opacity:0}#player>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px}
 #name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input{flex:1 1 100%;height:44px;accent-color:#7fb2ff}select{font:inherit;min-height:48px;border-radius:24px;padding:0 14px;background:#1d2638;color:#fff;border:0;max-width:44vw}
 </style>
-<main><h1>On this device</h1><p class="sub">CouchCorgi cannot be reached right now. What you saved here plays without a connection.</p><ul id="list"></ul>
+<main><h1>On this device</h1><p class="sub">CouchCorgi cannot be reached right now. What you saved here works without a connection.</p><ul id="list"></ul>
+<p id="books" hidden><button class="main" id="read"></button></p>
 <button class="main" id="again">Try to connect again</button></main>
 <div id="player"><div><button id="back">Back</button><span id="name"></span></div>
 <div><input id="seek" type="range" min="0" step="1" aria-label="Position"><button class="main" id="play">Pause</button><button id="less" aria-label="Back 10 seconds">-10 s</button><button id="more" aria-label="Forward 30 seconds">+30 s</button><span id="time"></span><select id="sound" aria-label="Sound" hidden></select><select id="subs" aria-label="Subtitles" hidden></select></div></div>
@@ -29,7 +30,8 @@ const album = (t) => t.name.split(": ")[0];
 const song = (t) => t.source.startsWith("track/") || /\.(mp3|m4a|m4b|flac|ogg|oga|opus|wav|wma|aac|aiff?|alac|ape|wv|mka)$/i.test(t.file);
 function show(a) {
   // Songs follow each other in the order of their album, everything else has the newest first.
-  const done = (a.saved || []).filter((t) => t.status === "done");
+  const all = (a.saved || []).filter((t) => t.status === "done"), done = all.filter((t) => !t.source.startsWith("book/")), books = all.length - done.length;
+  $("books").hidden = !books; $("read").textContent = books === 1 ? "Open your saved book" : `Read your ${books} saved books and comics`;
   list = done.filter(song).sort((a, b) => album(a).localeCompare(album(b)) || a.id - b.id);
   $("list").replaceChildren(...[...done.filter((t) => !song(t)).reverse(), ...list].map((t) => {
     const li = document.createElement("li"), open = document.createElement("button"), small = document.createElement("small");
@@ -69,7 +71,7 @@ window.onStreamBridge = (r) => {
 addEventListener("popstate", stop);
 $("back").onclick = () => history.back(); $("play").onclick = () => (playing ? app.pause() : app.play());
 $("less").onclick = () => jump(at - 10); $("more").onclick = () => jump(at + 30); $("seek").onchange = (e) => jump(Number(e.target.value));
-for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, wake); $("again").onclick = () => app.online();
+for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, wake); $("read").onclick = () => app.read(); $("again").onclick = () => app.online();
 document.addEventListener("visibilitychange", () => document.hidden && keep());
 ask("saved").then(show);
 </script></html>

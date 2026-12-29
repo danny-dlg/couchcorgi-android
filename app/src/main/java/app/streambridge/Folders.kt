@@ -94,7 +94,7 @@ class Folders(private val context: Context, private val server: () -> String) {
                     answer.put("items", list(lasting(f), f, q.getString("path")))
                 }
                 "folders" -> {}
-                "saved", "save", "unsave", "kids", "place" -> Saved.of(context).ask(q, owner, server(), answer)
+                "saved", "save", "unsave", "kids", "place", "note", "books" -> Saved.of(context).ask(q, owner, server(), answer)
                 else -> Tapes.of(context).ask(q, owner, server(), answer)
             }
             answer.put("folders", JSONArray(saved().filter { it.owner == owner }.map { JSONObject().put("key", it.key).put("name", it.json.getString("name")).put("address", it.json.getString("address")) }))

@@ -2,7 +2,7 @@
 
 The source code of the Android and Android TV app of [CouchCorgi](https://couchcorgi.com), a media server with live TV built in.
 
-This is version 1.10, the same as the app offered at couchcorgi.com. The app shows CouchCorgi's pages over a native player (Media3). The website, the server and the Windows app are separate programs and are not part of this repository.
+This is version 1.11, the same as the app offered at couchcorgi.com. The app shows CouchCorgi's pages over a native player (Media3). The website, the server and the Windows app are separate programs and are not part of this repository.
 
 ## Build it
 
@@ -32,11 +32,15 @@ Then run `./gradlew assembleRelease`. Android refuses an app signed with your ke
 
 The app was called StreamBridge before, and the code still uses that name.
 
+## The reader
+
+`app/src/main/assets/reader` holds the page that opens saved books and comics without a connection. It is a separate program that the app shows in its web view, and it lies here the way it was built, as in the app. It uses [foliate-js](https://github.com/johnfactotum/foliate-js), [pdf.js](https://github.com/mozilla/pdf.js), [node-unrar-js](https://github.com/YuJianrong/node-unrar.js) and WordNet, each under its own license: see `licenses`, `dict/LICENSE.txt` and `converter-licence.txt` in that folder.
+
 ## License
 
 GNU General Public License, version 3. See [LICENSE](LICENSE). The app contains Jellyfin's build of the Media3 FFmpeg decoder for Dolby, DTS and TrueHD sound, which is under the same license. Its source is at [jellyfin/jellyfin-androidx-media](https://github.com/jellyfin/jellyfin-androidx-media).
 
-The license covers the code. It does not give permission to use the CouchCorgi name or logo for something else.
+The license covers the app's code, not the reader page. It does not give permission to use the CouchCorgi name or logo for something else.
 
 ## Questions
 
