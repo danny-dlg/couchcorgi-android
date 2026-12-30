@@ -18,6 +18,7 @@ import android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         root = FrameLayout(this)
         setContentView(root)
+        paint()
         player = Player(this, root, folders) { report ->
             web.evaluateJavascript("window.onStreamBridge&&window.onStreamBridge($report)", null)
             if (report.has("playing") || report.has("width") || report.has("ended")) small()
@@ -249,6 +251,14 @@ class MainActivity : ComponentActivity() {
         web.evaluateJavascript("window.dispatchEvent(new CustomEvent('streambridge-signin',{detail:$detail}))", null)
     }
 
+    /** The color set the page wore last, see `wall`. The one from the theme stands in until there is one. */
+    private fun paint() {
+        val color = Color.parseColor(prefs.getString("wall", null) ?: return)
+        window.setBackgroundDrawable(ColorDrawable(color))
+        val light = Color.luminance(color) > 0.5f
+        WindowInsetsControllerCompat(window, root).apply { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
+    }
+
     private fun watch(on: Boolean) {
         watching = on
         if (!on) player.stop()
@@ -298,6 +308,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun tv() = packageManager.hasSystemFeature(FEATURE_LEANBACK)
         @JavascriptInterface fun quit() = main { finishAndRemoveTask() }
         @JavascriptInterface fun field(quiet: Boolean) = main { quietField = quiet }
+        /** The color behind the page's edges, where the clock and the battery are. */
+        @JavascriptInterface fun wall(color: String) = main {
+            if (!Regex("#[0-9a-f]{6}").matches(color)) return@main
+            prefs.edit().putString("wall", color).apply()
+            paint()
+        }
         @JavascriptInterface fun watching(on: Boolean) = main { watch(on) }
 
         /** Google refuses sign-in inside apps' own pages, so it happens in the browser and comes back here. */

@@ -14,9 +14,9 @@
             <path android:pathData="M155 107c5-2 13 0 15 5 1 6-4 10-9 9-5-2-8-8-6-14z" android:fillColor="#1a1218" />
             <path android:pathData="M160 121c-4 6-13 9-23 8" android:strokeColor="#1a1218" android:strokeWidth="3" android:strokeLineCap="round" />
         </group>
-        <path android:pathData="M-90 300V146h236c14 0 22 8 22 22v132z" android:fillColor="#5b8fe3" />
-        <path android:pathData="M-90 153h234c10 0 16 5 17 14" android:strokeColor="#9cc1f8" android:strokeWidth="4" android:strokeLineCap="round" />
-        <path android:pathData="M80 159v141" android:strokeColor="#3f70c0" android:strokeWidth="3.5" android:strokeLineCap="round" />
-        <path android:pathData="M152 300V180c0-11 7-17 18-17s18 6 18 17v120z" android:fillColor="#3a69b8" />
+        <path android:pathData="M-90 300V146h236c14 0 22 8 22 22v132z" android:fillColor="#f0c24f" />
+        <path android:pathData="M-90 153h234c10 0 16 5 17 14" android:strokeColor="#ffe08f" android:strokeWidth="4" android:strokeLineCap="round" />
+        <path android:pathData="M80 159v141" android:strokeColor="#d2a036" android:strokeWidth="3.5" android:strokeLineCap="round" />
+        <path android:pathData="M152 300V180c0-11 7-17 18-17s18 6 18 17v120z" android:fillColor="#c8952a" />
     </group>
 </vector>

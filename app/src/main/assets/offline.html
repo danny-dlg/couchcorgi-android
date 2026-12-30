@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CouchCorgi</title>
 <style>
+@font-face{font-family:Gabarito;src:url(gabarito.woff2) format("woff2");font-weight:400 900}
 :root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;font:400 17px/1.5 system-ui,sans-serif;color:#fff;background:#070a12}
-body.on{background:transparent;overflow:hidden}body.on.sound{background:#070a12}
+body{margin:0;font:400 17px/1.5 Gabarito,system-ui,sans-serif;color:#f3f4ec;background:#143a47}
+body.on{background:transparent;overflow:hidden}body.on.sound{background:#0e2b36}
 main{max-width:760px;margin:0 auto;padding:36px 20px 60px}body.on main,body:not(.on) #player{display:none}
-h1{font-weight:300;font-size:2rem;margin:0 0 6px}.sub,small{color:#a9b6c8}small{display:block;font-size:.875rem}
-ul{list-style:none;margin:26px 0;padding:0;display:grid;gap:10px}li{display:flex;gap:10px;align-items:center;background:#ffffff0b;border-radius:28px;padding:8px}
-button{font:500 1rem system-ui,sans-serif;color:#fff;background:#ffffff1a;border:0;border-radius:24px;min-height:48px;min-width:48px;padding:0 20px}
-button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}.main{background:#cfe0ff;color:#0b1424}
+h1{font-weight:800;font-size:2rem;margin:0 0 6px}.sub,small{color:#a6c4cb}small{display:block;font-size:.875rem}
+ul{list-style:none;margin:26px 0;padding:0;display:grid;gap:10px}li{display:flex;gap:10px;align-items:center;background:#1d4b5a;border-radius:12px;padding:8px}
+button{font:600 1rem Gabarito,system-ui,sans-serif;color:inherit;background:#325c69;border:0;border-radius:12px;min-height:48px;min-width:48px;padding:0 20px}
+button:focus-visible{outline:3px solid #f3f4ec;outline-offset:2px}.main{background:#ff9468;color:#33130a;font-weight:700}
 .open{flex:1;min-width:0;text-align:left;background:none;padding:10px 16px;overflow-wrap:anywhere}
-.bar{height:4px;border-radius:2px;background:#ffffff33;margin-top:8px}.bar i{display:block;height:100%;border-radius:2px;background:#ffc9a3}
-#player{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 30%,#0000 60%,#000c);transition:opacity .3s}
+.bar{height:4px;border-radius:2px;background:#ffffff33;margin-top:8px}.bar i{display:block;height:100%;border-radius:2px;background:#ff9468}
+#player{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(#0e2b36cc,#0000 30%,#0000 60%,#0e2b36e6);transition:opacity .3s}
 #player.asleep{opacity:0}#player>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:20px}
-#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input{flex:1 1 100%;height:44px;accent-color:#7fb2ff}select{font:inherit;min-height:48px;border-radius:24px;padding:0 14px;background:#1d2638;color:#fff;border:0;max-width:44vw}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}input{flex:1 1 100%;height:44px;accent-color:#ff9468}select{font:inherit;min-height:48px;border-radius:12px;padding:0 14px;background:#1d4b5a;color:#fff;border:0;max-width:44vw}
 </style>
 <main><h1>On this device</h1><p class="sub">CouchCorgi cannot be reached right now. What you saved here works without a connection.</p><ul id="list"></ul>
 <p id="books" hidden><button class="main" id="read"></button></p>
@@ -73,5 +74,6 @@ $("back").onclick = () => history.back(); $("play").onclick = () => (playing ? a
 $("less").onclick = () => jump(at - 10); $("more").onclick = () => jump(at + 30); $("seek").onchange = (e) => jump(Number(e.target.value));
 for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, wake); $("read").onclick = () => app.read(); $("again").onclick = () => app.online();
 document.addEventListener("visibilitychange", () => document.hidden && keep());
+app.wall("#143a47");
 ask("saved").then(show);
 </script></html>
