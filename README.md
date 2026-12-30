@@ -2,7 +2,7 @@
 
 The source code of the Android and Android TV app of [CouchCorgi](https://couchcorgi.com), a media server with live TV built in.
 
-This is version 1.11, the same as the app offered at couchcorgi.com. The app shows CouchCorgi's pages over a native player (Media3). The website, the server and the Windows app are separate programs and are not part of this repository.
+This is version 1.12, the same as the app offered at couchcorgi.com. The app shows CouchCorgi's pages over a native player (Media3). The website, the server and the Windows app are separate programs and are not part of this repository.
 
 ## Build it
 
