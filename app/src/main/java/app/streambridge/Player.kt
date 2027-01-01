@@ -86,6 +86,8 @@ class Player(private val activity: Activity, private val root: FrameLayout, fold
         root.addView(words, 1, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) root.post { resize() } }
         frame.visibility = android.view.View.GONE
+        // As long as there is a picture, the screen stays on, whatever the page has said about watching.
+        frame.keepScreenOn = true
         exo.setVideoSurfaceView(surface)
         exo.addListener(this)
     }

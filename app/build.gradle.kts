@@ -20,8 +20,8 @@ android {
         manifestPlaceholders["scheme"] = if (testers) "streambridge-testers" else "streambridge"
         minSdk = 26
         targetSdk = 35
-        versionCode = (findProperty("testCode") as String?)?.toInt() ?: 13  // raise for every release, or nobody is offered it
-        versionName = "1.12"
+        versionCode = (findProperty("testCode") as String?)?.toInt() ?: 14  // raise for every release, or nobody is offered it
+        versionName = "1.12.1"
         buildConfigField("String", "SERVER", "\"${findProperty("testServer") ?: local.getProperty("server", "")}\"")
         buildConfigField("String", "WAS", "\"${findProperty("wasServer") ?: ""}\"")  // the address before that, see Moved.kt
     }
